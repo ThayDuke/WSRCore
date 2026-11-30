@@ -3,10 +3,9 @@ import os
 import sys
 sys.dont_write_bytecode = True
 import zipfile
-import json
 import tempfile
+import hashlib
 import wsr_common
-import wsr_doctor
 
 STATUS_SUFFIXES = {
     "Released": "RELEASE",
@@ -30,78 +29,15 @@ def _artifact_source(artifact):
         raise ValueError(f"Artifact source escapes package root: {source}")
     return normalized
 
-def run_doctor_preflight(package_root):
-    """Run JIT doctor checks directly to verify package state before packaging."""
-    try:
-        results, gates_passed, gates_total = wsr_doctor.run_doctor_checks(
-            package_root, strict=True, is_json=True, runtime_mode=False
-        )
-        if results["status"] != "PASS":
-            return False, f"Doctor checks failed: {results['blockers']}"
-        return True, ""
-    except Exception as e:
-        return False, f"Doctor check exception: {e}"
-
-def generate_checksums_file(package_root, manifest):
-    """Calculate SHA-256 for all artifacts except WSR_CHECKSUMS.json and write it."""
+def compute_artifact_checksums(package_root, manifest):
+    """Calculate in-memory SHA-256 for all existing manifest artifacts."""
     checksums = {}
     for art in manifest.get("artifacts", []):
-        if art["id"] == "wsr-checksums":
-            continue
-
         source = _artifact_source(art)
         src_path = wsr_common.safe_resolve_path(package_root, source)
         if os.path.exists(src_path):
             checksums[source] = wsr_common.calculate_sha256(src_path)
-            
-    # Write atomic
-    checksums_file = manifest.get("checksumsFile", "WSR_CHECKSUMS.json")
-    resolved_path = wsr_common.safe_resolve_path(package_root, checksums_file)
-    
-    content = json.dumps(checksums, indent=2, sort_keys=True, ensure_ascii=False)
-    wsr_common.atomic_write_text(resolved_path, content)
     return checksums
-
-def validate_identity_ledger(package_root, manifest):
-    """Reject missing or reused build identities before package mutation."""
-    ledger_path = wsr_common.safe_resolve_path(package_root, "release_identity_ledger.json")
-    with open(ledger_path, "r", encoding="utf-8") as stream:
-        ledger = json.load(stream)
-    package_content_hash = wsr_common.calculate_package_content_hash(package_root, manifest)
-    bindings = {}
-    for entry in ledger.get("entries", []):
-        build_id = entry.get("buildId")
-        content_hash = entry.get("contentHash")
-        if not build_id or not content_hash:
-            raise ValueError("Every identity-ledger entry requires buildId and contentHash")
-        if build_id in bindings and bindings[build_id] != content_hash:
-            raise ValueError(f"Build identity reused with different content: {build_id}")
-        bindings[build_id] = content_hash
-    if bindings.get(manifest.get("buildId")) != package_content_hash:
-        raise ValueError("Current build identity is not bound to the active package content hash")
-
-
-def validate_manual_uat(package_root, manifest):
-    """Require explicit native UAT evidence before packaging a released build."""
-    if manifest.get("status") != "Released":
-        return
-    index_path = wsr_common.safe_resolve_path(
-        package_root, "evidence/cross-ide-conformance/index.json",
-    )
-    with open(index_path, "r", encoding="utf-8") as stream:
-        index = json.load(stream)
-    active_relative = index.get("activeRun")
-    if not isinstance(active_relative, str) or not active_relative:
-        raise ValueError("Manual UAT gate requires an active evidence run")
-    evidence_path = wsr_common.safe_resolve_path(package_root, active_relative)
-    with open(evidence_path, "r", encoding="utf-8") as stream:
-        evidence = json.load(stream)
-    uat = evidence.get("manualUat", {})
-    if evidence.get("buildId") != manifest.get("buildId"):
-        raise ValueError("Released packaging requires matching Manual UAT evidence")
-    valid, detail = wsr_common.validate_manual_uat_record(uat)
-    if not valid:
-        raise ValueError(detail)
 
 def verify_zip_archive(zip_filepath, manifest, checksums):
     """Open built ZIP in read-only mode and verify entries and checksums."""
@@ -116,23 +52,12 @@ def verify_zip_archive(zip_filepath, manifest, checksums):
             if ms not in zip_namelist:
                 raise RuntimeError(f"ZIP Verification Error: Artifact '{ms}' missing from built ZIP archive")
                 
-        checksums_file = manifest.get("checksumsFile", "WSR_CHECKSUMS.json")
         for zn in zip_namelist:
             if zn not in manifest_sources:
                 raise RuntimeError(f"ZIP Verification Error: File '{zn}' in ZIP is not registered in manifest inventory")
-                
-            # Verify checksum (except generated files)
-            if zn == checksums_file:
-                continue
-                
             with zipf.open(zn) as zf:
                 data = zf.read()
-                
-            import hashlib
-            hasher = hashlib.sha256()
-            hasher.update(data)
-            zip_hash = hasher.hexdigest()
-            
+            zip_hash = hashlib.sha256(data).hexdigest()
             expected_hash = checksums.get(zn)
             if zip_hash != expected_hash:
                 raise RuntimeError(f"ZIP Verification Error: Checksum mismatch for '{zn}'. Expected: {expected_hash}, Got: {zip_hash}")
@@ -157,28 +82,7 @@ def main(argv=None):
         print(f"[-] Unsupported package status: {status}", file=sys.stderr)
         sys.exit(wsr_common.EXIT_INVALID_ARGS)
 
-    try:
-        validate_identity_ledger(package_root, manifest)
-        validate_manual_uat(package_root, manifest)
-    except Exception as e:
-        print(f"[-] Identity ledger safety gate failed: {e}", file=sys.stderr)
-        sys.exit(wsr_common.EXIT_SAFETY_REJECTION)
-    
-    # 2. Generate checksums FIRST to let doctor validate successfully
-    print("[*] Generating new WSR_CHECKSUMS.json...")
-    try:
-        checksums = generate_checksums_file(package_root, manifest)
-    except Exception as e:
-        print(f"[-] Error: Failed to generate checksums file: {e}", file=sys.stderr)
-        sys.exit(wsr_common.EXIT_IO_TRANSACTION_ERROR)
-        
-    # 3. Run preflight doctor check AFTER checksums updated
-    print("[*] Running preflight doctor checks...")
-    doctor_ok, doctor_err = run_doctor_preflight(package_root)
-    if not doctor_ok:
-        print("[-] Preflight Safety Gate: Doctor check failed. Packaging aborted!", file=sys.stderr)
-        print(doctor_err, file=sys.stderr)
-        sys.exit(wsr_common.EXIT_FAIL_FINDING)
+    checksums = compute_artifact_checksums(package_root, manifest)
         
     # 4. Perform deterministic zip package build
     repo_root = package_root

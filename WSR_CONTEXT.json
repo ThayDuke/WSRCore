@@ -1,17 +1,9 @@
 {
   "schemaVersion": 2,
   "packageName": "WSR-Core",
-  "version": "1.8",
-  "buildId": "WSR-CORE-1.8-RELEASE",
-  "manifestSha256": "74217f2883bbbf2f1b47f1e849935f510d3b88ec124c583b42462f1c611400d7",
+  "version": "2.0",
+  "buildId": "WSR-CORE-2.0",
   "commandMap": {
-    "goal": {
-      "workflow": "global_workflows/goal.md",
-      "description": "Authorize one bounded Goal execution and its task receipts",
-      "readOnly": false,
-      "approvalRequired": true,
-      "requiredProfile": "task"
-    },
     "audit": {
       "workflow": "global_workflows/audit.md",
       "description": "Run deterministic WSR audit",
@@ -34,20 +26,6 @@
       "approvalRequired": false,
       "requiredProfile": "task"
     },
-    "gr": {
-      "workflow": "global_workflows/gr.md",
-      "description": "Grill decisions read-only",
-      "readOnly": true,
-      "approvalRequired": false,
-      "requiredProfile": "task"
-    },
-    "grd": {
-      "workflow": "global_workflows/grd.md",
-      "description": "Grill; gate documentation writes",
-      "readOnly": false,
-      "approvalRequired": true,
-      "requiredProfile": "task"
-    },
     "pl": {
       "workflow": "global_workflows/pl.md",
       "description": "Create or continue a plan",
@@ -62,14 +40,6 @@
       "approvalRequired": true,
       "requiredProfile": "command",
       "entrypoint": "scripts/wsr_clean.py"
-    },
-    "reload": {
-      "workflow": "global_workflows/reload.md",
-      "description": "Verify source and emit reload receipt",
-      "readOnly": true,
-      "approvalRequired": false,
-      "requiredProfile": "command",
-      "entrypoint": "scripts/wsr_reload.py"
     },
     "commit": {
       "workflow": "global_workflows/commit.md",
@@ -101,14 +71,20 @@
       "approvalRequired": false,
       "requiredProfile": "task"
     },
-    "ho": {
-      "workflow": "global_workflows/ho.md",
-      "description": "Alias /pl ở chế độ handoff",
+    "help": {
+      "workflow": "global_workflows/help.md",
+      "description": "Display WSRCore 2.0 quick reference in chat",
+      "readOnly": true,
+      "approvalRequired": false,
+      "requiredProfile": "command"
+    },
+    "wsr-help": {
+      "workflow": "global_workflows/help.md",
+      "description": "Alias of /help for WSRCore 2.0 quick reference",
       "readOnly": true,
       "approvalRequired": false,
       "requiredProfile": "command",
-      "aliasOf": "pl",
-      "mode": "handoff"
+      "aliasOf": "help"
     }
   },
   "skillIndex": [
@@ -171,92 +147,6 @@
       "contentHash": "97c70bb81dae64368d2ad60452d81ea86c4cc6dff3fb686d6c95956771523693",
       "scope": "global",
       "priority": 10
-    },
-    {
-      "capabilityId": "wsr-grilling",
-      "name": "WSR Grilling",
-      "description": "Decision-tree interview engine for /gr and /grd",
-      "trigger": "/gr, /grd, grill me, stress-test decision",
-      "path": "global_skills/wsr-grilling/SKILL.md",
-      "contentHash": "0e0520a6eb6b5cd47655f7dafd05a84406c3fc7a12a704090d1394d3907079be",
-      "references": [
-        "global_skills/wsr-grilling/references/domain-modeling.md",
-        "global_skills/wsr-grilling/references/context-format.md",
-        "global_skills/wsr-grilling/references/adr-format.md"
-      ],
-      "scope": "global",
-      "priority": 10
-    },
-    {
-      "capabilityId": "dec-dev-operator",
-      "name": "DEC Dev Operator",
-      "description": "DEC System development operator skill",
-      "trigger": "dec, dev operator, dec system",
-      "path": "global_skills/dec-dev-operator/SKILL.md",
-      "contentHash": "85f5e2181097c3bba50c0fc25941b4ea9831eea608d3d8491f6042d410c3609f",
-      "references": [
-        "global_skills/dec-dev-operator/references/DEC_UI_skill.md"
-      ],
-      "scope": "global",
-      "priority": 20
-    },
-    {
-      "capabilityId": "effective-html",
-      "name": "Effective HTML",
-      "description": "HTML layout and design standards",
-      "trigger": "html, UI, layout",
-      "path": "global_skills/effective-html/SKILL.md",
-      "contentHash": "1729a8a949e96b8e59ba2dea85df72100236cbed3cb482e74bba67eb5a303419",
-      "scope": "global",
-      "priority": 5
-    },
-    {
-      "capabilityId": "liquid-glass-web-win",
-      "name": "Liquid Glass Web Win",
-      "description": "Liquid Glass design system guidelines",
-      "trigger": "liquid glass, glassmorphism, UI design",
-      "path": "global_skills/LiquidGlass/skills/liquid-glass-web-win/SKILL.md",
-      "contentHash": "bbde76768942afabb2715d3739fc2fd1a25755dd067a27472959d31295786b3b",
-      "references": [
-        "global_skills/LiquidGlass/skills/liquid-glass-web-win/references/liquid-glass-web.md"
-      ],
-      "scope": "global",
-      "priority": 5
-    },
-    {
-      "capabilityId": "output-skill",
-      "name": "Output Skill",
-      "description": "Output formatting guidelines",
-      "trigger": "output, format, full output",
-      "path": "global_skills/output-skill/SKILL.md",
-      "contentHash": "e5bf48b1ae561511439cf71672209a10a88cee0968cc925909ff861dfa0a96a7",
-      "scope": "global",
-      "priority": 5
-    },
-    {
-      "capabilityId": "stitch-skill",
-      "name": "Stitch Skill",
-      "description": "Stitch UI integration and design taste",
-      "trigger": "stitch, UI design taste",
-      "path": "global_skills/stitch-skill/SKILL.md",
-      "contentHash": "46bdb08fee2dded38b6ba0a051230a502d6ac6e4044afd47592cb40c256028b5",
-      "references": [
-        "global_skills/stitch-skill/DESIGN.md"
-      ],
-      "scope": "global",
-      "priority": 5,
-      "exclusiveGroup": "frontend-design-profile"
-    },
-    {
-      "capabilityId": "frontend-design",
-      "name": "Frontend Design",
-      "description": "Minimal frontend design rules for new and existing web interfaces",
-      "trigger": "frontend, UI, redesign, visual design, anti-slop, premium UI",
-      "path": "global_skills/taste-skill/SKILL.md",
-      "contentHash": "aa6a4fed7a65e4958f01449bdb211aac0d088587744f3a4b749dddd76cf45936",
-      "scope": "global",
-      "priority": 5,
-      "exclusiveGroup": "frontend-design-profile"
     }
   ],
   "loadProfiles": {
@@ -337,28 +227,12 @@
     "overlayPath": ".agents/WSR_ACTIVE.json"
   },
   "policyFile": "GEMINI.md",
-  "resumeContract": {
-    "schema": "schemas/wsr-session-v1.schema.json",
-    "defaultPath": ".agents/memory/wsr-session.json",
-    "approvalPersistence": false,
-    "workspaceContainmentRequired": true
-  },
-  "goalContract": {
-    "schema": "schemas/wsr-goal-v1.schema.json",
-    "parser": "scripts/wsr_common.py:parse_goal_prompt",
-    "receiptContract": "goal-task-v1",
-    "autoCheckpointApproval": true,
-    "backupResponsibility": "user"
-  },
   "nativeContracts": {
     "codex": {
       "router": "~/.codex/AGENTS.md",
       "skills": "~/.agents/skills",
       "workflowRouting": "command-index",
-      "goalSupport": "native",
-      "goalEntrypoint": "native-goal",
       "subagentDispatch": true,
-      "receiptContract": "goal-task-v1",
       "maxParallelTasks": 4
     },
     "antigravity": {
@@ -370,10 +244,7 @@
       "workspaceSkills": ".agents/skills",
       "maxRuleChars": 12000,
       "maxWorkflowChars": 12000,
-      "goalSupport": "native",
-      "goalEntrypoint": "native-goal",
       "subagentDispatch": true,
-      "receiptContract": "goal-task-v1",
       "maxParallelTasks": 4
     }
   }

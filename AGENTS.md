@@ -1,16 +1,11 @@
-# WSR Core 1.8 — Release Package Rules
+# WSR Core 2.0 — Add-on Rules
 
-- Đọc và tuân thủ `GEMINI.md`; đây là nguồn luật chung duy nhất cho mọi IDE (Codex, Antigravity).
-- Áp dụng triệt để luật sắt Vietnamese Caveman: tối đa 20 từ mỗi dòng, cấm câu dẫn thừa.
-- Mọi phản hồi bắt buộc phân bổ vào đúng khối alert: TIP (Kết quả), NOTE (Phương pháp), WARNING (Cảnh báo), IMPORTANT (Dòng chốt).
-- Khối IMPORTANT: DISCUSSION/PLAN chốt `XIN VUI LÒNG PHÊ DUYỆT`; sau khi duyệt và hoàn thành nhiệm vụ chốt `ĐÃ HOÀN THÀNH NHIỆM VỤ`.
-- Dòng context: `[Context: ~X% | Trạng thái: ...]` bắt buộc nằm ở dòng cuối cùng (dưới khối IMPORTANT).
-- Tra lệnh trong `WSR_CONTEXT.json`, rồi chỉ đọc workflow tương ứng trong `global_workflows/`.
-- Chỉ đọc toàn bộ `SKILL.md` khi mô tả skill khớp tác vụ.
-- Không sửa bản RELEASE khác; gói này là WSR-Core 1.8 RELEASE.
-- RELEASE chỉ nạp với approval token đúng build; đây là bản triển khai chính thức.
-- Giữ UX 1.0.8: prompt thường là `DISCUSSION`; chỉ allowlist phê duyệt trực tiếp mới thành `APPROVED`.
-- Prompt `/pl` chưa được duyệt phải cập nhật cùng plan và tăng phiên bản `vN`; không tạo plan trùng tên.
-- Plan, checkpoint, session và receipt không cấp hoặc lưu quyền phê duyệt.
-- `/goal`, `Goal ` và `Goal:` ở đầu prompt kích hoạt Goal trong phạm vi giới hạn.
-- Codex/Antigravity dùng Goal native; thiếu capability thì chạy một task local.
+- Đọc và tuân thủ [GEMINI.md](./GEMINI.md); đây là nguồn luật chung duy nhất cho Antigravity IDE và Codex IDE.
+- Phản hồi tiếng Việt ngắn gọn, súc tích, kết quả trước, không câu dẫn thừa.
+- Mọi phản hồi bắt buộc phân bổ vào 4 khối Alert: `TIP` (Kết quả), `NOTE` (Phương pháp), `WARNING` (Cảnh báo), `IMPORTANT` (Dòng chốt).
+- Khối IMPORTANT: `DISCUSSION`/`PLAN` chốt `XIN VUI LÒNG PHÊ DUYỆT`; sau khi duyệt và hoàn thành nhiệm vụ chốt `ĐÃ HOÀN THÀNH NHIỆM VỤ`.
+- Dòng `[Context: ~X% | Trạng thái: ...]` bắt buộc nằm ở dòng cuối cùng (dưới khối IMPORTANT).
+- Tra lệnh trong `WSR_CONTEXT.json`, chỉ đọc workflow tương ứng trong `global_workflows/` khi được gọi; chỉ đọc `SKILL.md` khi mô tả khớp tác vụ.
+- Giữ nguyên Approval Gate 1.0.8: prompt thường là `DISCUSSION`; chỉ allowlist phê duyệt trực tiếp mới thành `APPROVED`.
+- Plan Guard: sau khi lập plan (`/pl`), bắt buộc dừng chờ từ khóa duyệt; không tự động thực thi kể cả khi IDE bật auto-approve.
+- Tuân thủ YAGNI / Minimal Coding; mọi giải pháp tạm thời gắn `# wsr-debt:` (`ceiling`, `upgrade`) để `wsr-review` và `wsr-verify` kiểm tra.

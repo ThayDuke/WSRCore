@@ -101,29 +101,30 @@ def tree_files(root: Path) -> tuple[list[Path], dict[str, int]]:
     return sorted(files), skipped
 
 
-def run_doctor(root: Path) -> tuple[list[dict], dict]:
-    if not (root / "WSR_MANIFEST.json").exists():
-        return [], {"ran": False, "reason": "WSR_MANIFEST.json not present"}
-    try:
-        import wsr_doctor
-        result, _, _ = wsr_doctor.run_doctor_checks(str(root), strict=True, is_json=True)
-    except Exception as exc:
-        return [{"ruleId": "INT-003", "category": "integrity", "severity": "BLOCKER", "confidence": "high", "path": "WSR_MANIFEST.json", "line": None, "message": "Doctor execution failed", "evidence": {"error": str(exc)}, "recommendation": "Fix Doctor execution before release", "estimatedLineReduction": None, "estimatedDependencyReduction": None}], {"ran": True, "error": str(exc)}
-    findings = []
-    for item in result.get("blockers", []):
-        findings.append({"ruleId": "DOCTOR-BLOCKER", "category": _doctor_category(item), "severity": "BLOCKER", "confidence": "high", "path": "WSR_MANIFEST.json", "line": None, "message": str(item), "evidence": {"doctor": "blocker"}, "recommendation": "Resolve the Doctor blocker", "estimatedLineReduction": None, "estimatedDependencyReduction": None})
-    for item in result.get("warnings", []):
-        findings.append({"ruleId": "DOCTOR-WARN", "category": _doctor_category(item), "severity": "MEDIUM", "confidence": "high", "path": "WSR_MANIFEST.json", "line": None, "message": str(item), "evidence": {"doctor": "warning"}, "recommendation": "Resolve or document the Doctor warning", "estimatedLineReduction": None, "estimatedDependencyReduction": None})
-    return findings, {"ran": True, "status": result.get("status"), "score": result.get("score"), "checks": len(result.get("checks", []))}
-
-
-def _doctor_category(text: str) -> str:
-    value = str(text).upper()
-    if any(x in value for x in ("ADAPTER", "NATIVE", "ROUTER")):
-        return "ide"
-    if any(x in value for x in ("PROFILE", "BUDGET", "KERNEL", "LOADING", "SIZE")):
-        return "resource"
-    return "integrity"
+def scan_wsr_debt(root: Path, text_files: list[tuple[Path, str]]) -> list[dict]:
+    """Scan # wsr-debt: comments via wsr_debt_scanner and flag missing ceiling/upgrade."""
+    import wsr_debt_scanner
+    findings: list[dict] = []
+    for path, text in text_files:
+        lines = text.splitlines()
+        for item in wsr_debt_scanner.scan_file(str(path), str(root)):
+            line_no = item.get("line") or 0
+            raw_line = lines[line_no - 1] if 1 <= line_no <= len(lines) else ""
+            if item.get("tag") == "wsr-debt" and item.get("severity") == "FAIL" and "#" in raw_line and raw_line.split("#", 1)[1].lstrip().startswith("wsr-debt:"):
+                findings.append({
+                    "ruleId": "DEBT-001",
+                    "category": "integrity",
+                    "severity": "MEDIUM",
+                    "confidence": "high",
+                    "path": item.get("file", str(path)),
+                    "line": item.get("line"),
+                    "message": "Debt comment missing required ceiling or upgrade field",
+                    "evidence": {"content": item.get("content", "")},
+                    "recommendation": "Add ceiling and upgrade fields to debt comment",
+                    "estimatedLineReduction": None,
+                    "estimatedDependencyReduction": None,
+                })
+    return findings
 
 
 def dedup_sort(findings: list[checks.Finding | dict], root: Path) -> list[dict]:
@@ -189,13 +190,11 @@ def audit(root: Path, mode: str, changed: bool, categories: set[str] | None, fai
         findings.extend(checks.file_findings(root, path, text))
     if mode == "deep":
         findings.extend(checks.duplicate_blocks(text_files))
-        if single_file:
-            doctor_findings, doctor = [], {"ran": False, "reason": "single-file path"}
-        else:
+        findings.extend(scan_wsr_debt(root, text_files))
+        if not single_file:
             findings.extend(checks.dependency_findings(root, text_files, EXCLUDED_DIRS))
-            doctor_findings, doctor = run_doctor(root)
-    else:
-        doctor_findings, doctor = [], {"ran": False, "reason": "quick mode"}
+    doctor_findings: list[dict] = []
+    doctor = {"ran": False, "reason": "removed in WSRCore 2.0"}
     coverage = {"discoveredFiles": len(files), "auditedFiles": len(text_files), "skippedFiles": sum(skipped.values()), "coverageRatio": round(len(text_files) / len(files), 4) if files else 0.0, **metadata}
     if coverage["auditedFiles"] == 0:
         findings.append(checks.finding(

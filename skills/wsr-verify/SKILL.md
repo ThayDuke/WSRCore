@@ -27,6 +27,7 @@ Adapted for WSR from `obra/superpowers` verification guidance at commit `2ce8aa1
 7. Report failures and unverified areas explicitly.
 
 For a regression fix, prove the test detects the original defect and passes with the correction.
+Verify any `# wsr-debt:` comments in changed files declare both `ceiling` and `upgrade`.
 
 ## Output
 

@@ -1,34 +1,23 @@
 ---
-description: Trigger planning workflow and create planning file
+description: Trigger planning workflow with Plan Guard
 ---
 
 # /pl
 
 Tạo hoặc cập nhật kế hoạch tại `DOCS/Planning/planning_<task>.md`.
 
-## Trạng thái và continuation
+## Plan Guard & Trạng thái
 
-- Lần gọi đầu là `PLAN_DRAFT`: ghi mục tiêu, phạm vi, rủi ro, bước, gate và tiêu chí hoàn tất.
-- Không có tín hiệu phê duyệt thì không sửa source, không triển khai, không coi plan là quyền sửa.
-- Prompt tiếp theo chưa được duyệt là `PLAN_CONTINUATION`.
-- Cập nhật đúng file plan hiện tại; giữ lịch sử quyết định và bổ sung delta mới.
-- Tăng YAML `version` từ `vN` lên `vN+1`, đồng thời tăng tiêu đề tương ứng.
-- Không tạo file plan trùng tên, không đổi tên file để tạo vòng mới.
-- Chỉ tín hiệu allowlist chính xác, không phân biệt hoa thường, tối đa bốn từ,
-  mới chuyển `APPROVED`: `ok`, `làm đi`, `duyệt`, `ok duyệt`, `ok làm đi`,
-  `được rồi làm đi`, `duyệt phương án`, `làm đi bạn`.
+- Lần gọi đầu là `PLAN_DRAFT`: ghi mục tiêu, phạm vi, rủi ro, bước thực hiện, gate và tiêu chí hoàn tất.
+- **Plan Guard:** Sau khi lập xong plan, Agent bắt buộc dừng chờ từ khóa duyệt bằng text; không tự động thực thi kể cả khi IDE bật auto-approve.
+- Nếu dùng `implementation_plan.md`, bắt buộc ép `RequestFeedback: false`.
+- Prompt tiếp theo chưa được duyệt là `PLAN_CONTINUATION`: cập nhật đúng file plan hiện tại, giữ lịch sử quyết định và tăng YAML `version` từ `vN` lên `vN+1` (không tạo file trùng tên).
+- Chỉ tín hiệu allowlist chính xác trong `GEMINI.md` (tối đa 4 từ, không phân biệt hoa thường) mới chuyển `APPROVED`.
 - Câu phủ định, nghi vấn, điều kiện hoặc phê duyệt mơ hồ không được thực thi.
 
 ## Định dạng
 
-- Không tạo `implementation_plan.md`; báo plan bằng link tuyệt đối khi cần.
-- Dùng tiếng Việt Caveman, không in code block; dùng đúng mapping alert của `GEMINI.md`.
-- Trước khi lập plan, ước lượng context hiện tại và usage dự kiến của plan.
-- Nếu dự kiến từ 60%, cảnh báo sớm và gợi ý chia nhỏ, `/ho` hoặc `/reload`.
+- Dùng tiếng Việt ngắn gọn, súc tích; không in code block; dùng đúng 4 khối Alert của `GEMINI.md`.
+- Trước khi lập plan, ước lượng context hiện tại; nếu dự kiến từ 60%, cảnh báo sớm và gợi ý chia nhỏ.
 - PLAN chốt `> [!IMPORTANT]\n> XIN VUI LÒNG PHÊ DUYỆT`.
-- Tác vụ đã duyệt hoàn tất dùng IMPORTANT theo hợp đồng kernel.
-- Luôn đặt telemetry context cuối phản hồi; định dạng lấy từ kernel.
-
-Mode `handoff`: thêm session descriptor tại `.agents/memory/wsr-session.json`.
-Chỉ lưu con trỏ workspace-relative, workflow/capability và timestamp.
-Cấm trường approval, secret hoặc nội dung lịch sử dài.
+- Luôn đặt `[Context: ~X% | Trạng thái: ...]` ở dòng cuối cùng sau khối IMPORTANT.

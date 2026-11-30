@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "packageName": "WSR-Core",
-  "version": "1.8",
-  "buildId": "WSR-CORE-1.8-RELEASE",
+  "version": "2.0",
+  "buildId": "WSR-CORE-2.0",
   "status": "Released",
   "createdAt": "2026-10-26T00:00:00+07:00",
   "canonicalLayout": ".agents",
@@ -13,7 +13,6 @@
   ],
   "minimumPython": "3.8",
   "policySource": "GEMINI.md",
-  "checksumsFile": "WSR_CHECKSUMS.json",
   "contextFile": "WSR_CONTEXT.json",
   "cleanWhitelist": [
     "DATA/",
@@ -214,51 +213,6 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "workflow-gr",
-      "source": "global_workflows/gr.md",
-      "type": "workflow",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "workflow-grd",
-      "source": "global_workflows/grd.md",
-      "type": "workflow",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "workflow-goal",
-      "source": "global_workflows/goal.md",
-      "type": "workflow",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
       "id": "workflow-clean",
       "source": "global_workflows/clean.md",
       "type": "workflow",
@@ -289,38 +243,8 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "workflow-ho",
-      "source": "global_workflows/ho.md",
-      "type": "workflow",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
       "id": "workflow-pl",
       "source": "global_workflows/pl.md",
-      "type": "workflow",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "workflow-reload",
-      "source": "global_workflows/reload.md",
       "type": "workflow",
       "required": true,
       "mutable": false,
@@ -469,231 +393,6 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "global-skill-dec-dev-operator",
-      "source": "global_skills/dec-dev-operator/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-dec-dev-ref",
-      "source": "global_skills/dec-dev-operator/references/DEC_UI_skill.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-effective-html",
-      "source": "global_skills/effective-html/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-liquid-glass-readme",
-      "source": "global_skills/LiquidGlass/Readme.html",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-liquid-glass",
-      "source": "global_skills/LiquidGlass/skills/liquid-glass-web-win/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-output",
-      "source": "global_skills/output-skill/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-wsr-grilling",
-      "source": "global_skills/wsr-grilling/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-wsr-grilling-domain",
-      "source": "global_skills/wsr-grilling/references/domain-modeling.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-wsr-grilling-context",
-      "source": "global_skills/wsr-grilling/references/context-format.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-wsr-grilling-adr",
-      "source": "global_skills/wsr-grilling/references/adr-format.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-wsr-grilling-license",
-      "source": "global_skills/wsr-grilling/LICENSE.upstream",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-redesign",
-      "source": "global_skills/redesign-skill/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-soft",
-      "source": "global_skills/soft-skill/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-stitch",
-      "source": "global_skills/stitch-skill/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-stitch-design",
-      "source": "global_skills/stitch-skill/DESIGN.md",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
       "id": "script-wsr-audit",
       "source": "scripts/wsr_audit.py",
       "type": "script",
@@ -793,34 +492,6 @@
       "owner": "Python Tooling Engineer A"
     },
     {
-      "id": "script-wsr-doctor",
-      "source": "scripts/wsr_doctor.py",
-      "type": "script",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Python Tooling Engineer A"
-    },
-    {
-      "id": "script-wsr-reload",
-      "source": "scripts/wsr_reload.py",
-      "type": "script",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Python Tooling Engineer A"
-    },
-    {
       "id": "schema-manifest-v2",
       "source": "schemas/wsr-manifest-v2.schema.json",
       "type": "document",
@@ -838,21 +509,6 @@
     {
       "id": "schema-context-v2",
       "source": "schemas/wsr-context-v2.schema.json",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Configuration Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "schema-goal-v1",
-      "source": "schemas/wsr-goal-v1.schema.json",
       "type": "document",
       "required": true,
       "mutable": false,
@@ -956,36 +612,6 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "global-skill-dec-dev-openai",
-      "source": "global_skills/dec-dev-operator/agents/openai.yaml",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-liquid-glass-web-doc",
-      "source": "global_skills/LiquidGlass/skills/liquid-glass-web-win/references/liquid-glass-web.md",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
       "id": "adapter-generic",
       "source": "adapters/generic.json",
       "type": "document",
@@ -1031,36 +657,6 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "schema-wsr-active-v1",
-      "source": "schemas/wsr-active-v1.schema.json",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Configuration Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "schema-wsr-session-v1",
-      "source": "schemas/wsr-session-v1.schema.json",
-      "type": "document",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Configuration Engineer",
-      "encoding": "UTF-8"
-    },
-    {
       "id": "schema-wsr-audit-report-v1",
       "source": "schemas/wsr-audit-report-v1.schema.json",
       "type": "document",
@@ -1073,21 +669,6 @@
         "antigravity"
       ],
       "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "release-identity-ledger",
-      "source": "release_identity_ledger.json",
-      "type": "document",
-      "required": true,
-      "mutable": true,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Release Engineer",
       "encoding": "UTF-8"
     },
     {
@@ -1125,21 +706,6 @@
       "deploy": false,
       "targets": [],
       "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "wsr-checksums",
-      "source": "WSR_CHECKSUMS.json",
-      "type": "generated",
-      "required": true,
-      "mutable": true,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Release Engineer",
       "encoding": "UTF-8"
     },
     {
@@ -1246,48 +812,17 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "global-skill-taste",
-      "source": "global_skills/taste-skill/SKILL.md",
-      "type": "skill",
+      "id": "wf-help",
+      "source": "global_workflows/help.md",
+      "type": "workflow",
       "required": true,
-      "mutable": false,
+      "mutable": true,
       "deploy": true,
       "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
+        "antigravity",
+        "codex"
       ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-taste-v1",
-      "source": "global_skills/taste-skill-v1/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "global-skill-gpt-taste",
-      "source": "global_skills/gpt-tasteskill/SKILL.md",
-      "type": "skill",
-      "required": true,
-      "mutable": false,
-      "deploy": true,
-      "targets": [
-        "codex",
-        "gemini",
-        "antigravity"
-      ],
-      "owner": "Workflow Engineer",
+      "owner": "Tech Lead",
       "encoding": "UTF-8"
     }
   ]

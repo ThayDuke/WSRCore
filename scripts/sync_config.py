@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 
@@ -21,16 +20,8 @@ CODEX_OVERRIDE_DELEGATION = "Read and obey `AGENTS.md` in this directory as the 
 
 
 def run_doctor_preflight(package_root):
-    doctor = os.path.join(package_root, "scripts", "wsr_doctor.py")
-    if not os.path.isfile(doctor):
-        return False, "wsr_doctor.py not found", wsr_common.EXIT_FAIL_FINDING
-    env = os.environ.copy()
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    result = subprocess.run(
-        [sys.executable, doctor, "--path", package_root, "--source-mode", "--strict", "--json"],
-        capture_output=True, text=True, encoding="utf-8", errors="strict", env=env, check=False,
-    )
-    return result.returncode == 0, result.stdout or result.stderr, result.returncode
+    # WSRCore 2.0: Doctor removed; keep stub returning healthy for compatibility.
+    return True, "WSRCore 2.0", wsr_common.EXIT_SUCCESS
 
 
 def load_adapter_config(package_root, adapter_name, manifest):
@@ -161,21 +152,12 @@ def validate_router_precedence(adapter_config, roots, rendered_router, workspace
 
 def compute_checksums(package_root, manifest):
     result = {}
-    path = wsr_common.safe_resolve_path(
-        package_root, manifest.get("checksumsFile", "WSR_CHECKSUMS.json"),
-    )
-    if os.path.isfile(path):
-        try:
-            with open(path, "r", encoding="utf-8") as stream:
-                result.update(json.load(stream))
-        except (OSError, ValueError):
-            pass
     for artifact in manifest.get("artifacts", []):
         source = artifact.get("source")
         if not source:
             continue
         source_path = wsr_common.safe_resolve_path(package_root, source)
-        if source and source not in result and os.path.isfile(source_path):
+        if os.path.isfile(source_path):
             result[source] = wsr_common.calculate_sha256(source_path)
     return result
 
@@ -487,65 +469,66 @@ def apply_plan(package_root, adapter, manifest, roots, plan):
         raise
 
 
+def _sync_single_adapter(package_root, manifest, adapter_name, args):
+    adapter = load_adapter_config(package_root, adapter_name, manifest)
+    if not adapter.get("enabled"):
+        raise PermissionError("Adapter '{0}' is disabled".format(adapter_name))
+    root_overrides = parse_root_overrides(args.root_override)
+    roots = resolve_roots(adapter, config_override=args.target_root, root_overrides=root_overrides)
+    checksums = compute_checksums(package_root, manifest)
+    plan = build_deployment_plan(
+        package_root, roots["config"], manifest, adapter, checksums,
+        root_overrides, workspace_root=os.getcwd(),
+    )
+    changes = [op for op in plan if op["action"] != "unchanged"]
+    router_changed = any(op["id"] == "active-router" and op["action"] != "unchanged" for op in plan)
+    report = {
+        "status": "PLAN",
+        "adapter": adapter_name,
+        "roots": roots,
+        "build_id": manifest.get("buildId"),
+        "total_operations": len(plan),
+        "changes_count": len(changes),
+        "restart_required": router_changed,
+        "plan": [public_operation(op) for op in plan],
+    }
+    if args.apply:
+        receipt = apply_plan(package_root, adapter, manifest, roots, plan)
+        report["status"] = "SUCCESS"
+        report["applied"] = receipt["changed"]
+        report["receipt"] = receipt
+    return report
+
+
 def main():
-    parser = argparse.ArgumentParser(description="WSR v3 multi-root configuration synchronizer")
-    parser.add_argument("--adapter", required=True)
+    parser = argparse.ArgumentParser(description="WSRCore 2.0 configuration synchronizer (dry-run by default)")
+    parser.add_argument("--adapter", default="all", help="Adapter name (antigravity, codex, or all)")
     parser.add_argument("--target-root", help="Legacy alias for config root override")
     parser.add_argument("--root-override", action="append", help="Repeatable NAME=PATH root override")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--apply", action="store_true")
-    parser.add_argument("--approval-token")
-    parser.add_argument("--allow-review", action="store_true")
     args = parser.parse_args()
 
     package_root = wsr_common.get_package_root()
     report = {"status": "BLOCKED"}
     try:
         manifest = wsr_common.load_manifest(package_root)
-        adapter = load_adapter_config(package_root, args.adapter, manifest)
-        if not adapter.get("enabled"):
-            raise PermissionError("Adapter '{0}' is disabled".format(args.adapter))
-        root_overrides = parse_root_overrides(args.root_override)
-        roots = resolve_roots(adapter, config_override=args.target_root, root_overrides=root_overrides)
-
-        healthy, detail, code = run_doctor_preflight(package_root)
-        if not healthy:
-            raise RuntimeError("Doctor preflight failed: {0}".format(detail.strip()))
-
-        checksums = compute_checksums(package_root, manifest)
-        plan = build_deployment_plan(
-            package_root, roots["config"], manifest, adapter, checksums,
-            root_overrides, workspace_root=os.getcwd(),
-        )
-        changes = [op for op in plan if op["action"] != "unchanged"]
-        router_changed = any(op["id"] == "active-router" and op["action"] != "unchanged" for op in plan)
-        report = {
-            "status": "PLAN",
-            "adapter": args.adapter,
-            "roots": roots,
-            "build_id": manifest.get("buildId"),
-            "total_operations": len(plan),
-            "changes_count": len(changes),
-            "restart_required": router_changed,
-            "plan": [public_operation(op) for op in plan],
+        targets = ["antigravity", "codex"] if args.adapter == "all" else [args.adapter]
+        results = [_sync_single_adapter(package_root, manifest, name, args) for name in targets]
+        report = results[0] if len(results) == 1 else {
+            "status": results[0]["status"],
+            "adapters": results,
+            "changes_count": sum(item["changes_count"] for item in results),
+            "restart_required": any(item.get("restart_required") for item in results),
         }
-
-        if args.apply:
-            if manifest.get("status") == "Review" and not args.allow_review:
-                raise PermissionError("Review deployment requires --allow-review")
-            if args.approval_token != manifest.get("buildId"):
-                raise PermissionError("Invalid or missing --approval-token")
-            receipt = apply_plan(package_root, adapter, manifest, roots, plan)
-            report["status"] = "SUCCESS"
-            report["applied"] = receipt["changed"]
-            report["receipt"] = receipt
 
         if args.json:
             wsr_common.print_json_report(report)
         else:
-            print("WSR SYNC {0}: {1} change(s)".format(report["status"], report["changes_count"]))
-            for operation in report["plan"]:
-                print(" - [{0}] {1}".format(operation["action"].upper(), operation["relative_destination"]))
+            for item in results:
+                print("WSR SYNC [{0}] {1}: {2} change(s)".format(item["adapter"], item["status"], item["changes_count"]))
+                for operation in item["plan"]:
+                    print(" - [{0}] {1}".format(operation["action"].upper(), operation["relative_destination"]))
             if report.get("restart_required"):
                 print("RESTART_REQUIRED: start a new IDE session after apply")
         return wsr_common.EXIT_SUCCESS

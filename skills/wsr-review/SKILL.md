@@ -32,6 +32,7 @@ Review các thay đổi trong diff và phát hiện các đoạn code phức t�
 - `native:` Cài dependency hoặc viết JS/CSS phức tạp khi nền tảng gốc đã có. Thay thế: Tên tính năng native.
 - `yagni:` Trừu tượng hóa thừa. Thay thế: Inline hoặc gộp lại.
 - `shrink:` Logic đúng nhưng quá dài dòng. Thay thế: Cú pháp ngắn hơn (one-liner).
+- `debt:` Giải pháp tạm thời thiếu `# wsr-debt:` (`ceiling`, `upgrade`). Thay thế: Bổ sung đủ `ceiling` và `upgrade`.
 <!-- END_BLOCK: TAGS -->
 
 <!-- START_BLOCK: OUTPUT -->
