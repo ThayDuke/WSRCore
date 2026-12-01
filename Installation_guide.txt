@@ -1,29 +1,16 @@
-WSR Core 1.8 REVIEW
+WSR Core 2.0 (WSR-CORE-2.0)
 
-1. Chạy Doctor strict và Deep Audit trong thư mục package.
-2. Dry-run adapter vào sandbox.
+1. Chạy Deep Audit, audit fixtures và conformance tests trong thư mục package:
+   - python scripts/wsr_audit.py --mode deep
+   - python tests/audit/run_fixtures.py
+   - python tests/conformance/run_conformance.py
+2. Dry-run adapter vào sandbox trước khi apply.
 3. Codex: config root ~/.codex; skill root ~/.agents/skills.
 4. Antigravity: config root ~/.gemini; workflow config/global_workflows; skill antigravity/skills.
-5. Apply RELEASE cần quyền hiện tại và approval token đúng build.
+5. Apply yêu cầu quyền hiện tại, cờ --apply và approval token đúng build (WSR-CORE-2.0).
 6. Khởi động phiên IDE mới nếu router đổi.
-7. Mọi phản hồi phải có dòng `[Context: ~X% | Trạng thái: ...]`.
-8. Preflight task lớn; chia nhỏ hoặc handoff khi usage dự kiến từ 60%.
-9. /gr chạy read-only; /grd chỉ ghi glossary hoặc ADR sau approval chính xác.
-10. Codex đồng bộ cả AGENTS.md và GEMINI.md từ cùng release.
-11. Nếu AGENTS.override.md che router, sync dừng; xóa file hoặc chỉ giữ loader tối thiểu được hỗ trợ.
-12. Packaging RELEASE yêu cầu Manual UAT native PASS hoặc waiver minh bạch, được phê duyệt rõ ràng.
-13. Sandbox conformance không thay thế Manual UAT native.
-14. Frontend dùng skill lõi và chọn profile phù hợp; alias cũ chỉ giữ tương thích.
-15. /commit là ngoại lệ có chủ đích, chỉ commit mọi thay đổi và push origin/main.
-
-MANUAL UAT NATIVE CHECKLIST
-
-Chạy riêng trên Codex và Antigravity sau khi đồng bộ đúng build RELEASE.
-
-1. Router: mở phiên IDE mới và xác nhận đúng buildId cùng manifest hash.
-2. Override precedence: xác nhận project rule thắng policy thấp hơn và override lỗi bị chặn.
-3. Restart: xác nhận router đổi yêu cầu phiên mới, rồi nhận đúng policy sau khởi động lại.
-4. Chỉ ghi PASS khi cả ba kiểm tra có bằng chứng quan sát trực tiếp.
-5. Nếu chạy UAT, ghi status, router, overridePrecedence, restart đều PASS.
-6. Nếu waiver, ghi WAIVED, người duyệt, ngày, lý do; mọi kiểm tra phải là NOT_RUN.
-7. Chạy lại Doctor strict, Deep Audit, conformance và packager.
+7. Mọi phản hồi phải dùng đủ 4 khối Alert (TIP, NOTE, WARNING, IMPORTANT) và kết thúc bằng `[Context: ~X% | Trạng thái: ...]`.
+8. Preflight task lớn; chia nhỏ hoặc handoff khi usage dự kiến từ 60% (handoff 75%, tới hạn 85%).
+9. Codex đồng bộ cả AGENTS.md và GEMINI.md từ cùng release.
+10. Nếu AGENTS.override.md che router, sync dừng; xóa file hoặc chỉ giữ loader tối thiểu được hỗ trợ.
+11. /commit là ngoại lệ có chủ đích, commit mọi thay đổi và push origin/main.

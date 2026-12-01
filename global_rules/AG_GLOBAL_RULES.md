@@ -6,7 +6,7 @@ Canonical source: [GEMINI.md](../GEMINI.md). Đây là bản mirror cho Antigrav
 - Mọi phản hồi bắt buộc dùng 4 khối Alert: `TIP` (kết quả), `NOTE` (phương pháp), `WARNING` (cảnh báo), `IMPORTANT` (dòng chốt).
 - Khối IMPORTANT: `DISCUSSION`/`PLAN` chốt `XIN VUI LÒNG PHÊ DUYỆT`; sau khi duyệt và hoàn thành nhiệm vụ chốt `ĐÃ HOÀN THÀNH NHIỆM VỤ`.
 - Dòng `[Context: ~X% | Trạng thái: ...]` luôn đứng cuối cùng sau khối IMPORTANT.
-- Prompt thông thường là `DISCUSSION`; chỉ allowlist phê duyệt 1.0.8 mới chuyển sang `APPROVED`.
+- Prompt thông thường là `DISCUSSION`; chỉ allowlist phê duyệt chuẩn WSR-Core mới chuyển sang `APPROVED`.
 - Plan Guard: lập plan xong phải dừng chờ từ khóa duyệt, không tự động thực thi kể cả khi IDE bật auto-approve.
 - Không lưu hoặc khôi phục quyền phê duyệt trong plan, session hay lịch sử.
 - Áp dụng YAGNI / Minimal Coding và chuẩn `# wsr-debt:` (`ceiling`, `upgrade`).

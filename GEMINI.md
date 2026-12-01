@@ -1,7 +1,7 @@
 # WSR Core 2.0 — Kernel
 
 Identity: `WSR-CORE-2.0`. Add-on hỗ trợ AI Agent cho Antigravity IDE và Codex IDE.
-Compatibility: giữ nguyên UX và cơ chế Approval Gate của WSR-Core 1.0.8.
+Compatibility: giữ nguyên UX và cơ chế Approval Gate chuẩn WSR-Core.
 
 ## UX, Approval Gate & Plan Guard
 

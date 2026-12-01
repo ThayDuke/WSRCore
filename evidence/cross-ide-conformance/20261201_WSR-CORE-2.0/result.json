@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "buildId": "WSR-CORE-2.0",
+  "status": "PASS",
+  "audit": {
+    "status": "WARN",
+    "score": 84,
+    "blockers": 0,
+    "high": 0,
+    "medium": 4,
+    "low": 0
+  },
+  "syntax": {
+    "status": "PASS",
+    "files": 7
+  },
+  "fixtures": {
+    "status": "PASS",
+    "cases": 21
+  },
+  "conformanceCases": 21,
+  "adapters": {
+    "codex": {
+      "status": "PASS",
+      "operations": 26
+    },
+    "antigravity": {
+      "status": "PASS",
+      "operations": 25
+    }
+  }
+}

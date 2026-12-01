@@ -724,52 +724,8 @@
       "encoding": "UTF-8"
     },
     {
-      "id": "conformance-evidence-run-20260831-1-6-release",
-      "source": "evidence/cross-ide-conformance/20260831_WSR-CORE-1.6-RELEASE/result.json",
-      "type": "evidence",
-      "required": true,
-      "mutable": true,
-      "deploy": false,
-      "targets": [],
-      "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "conformance-evidence-run-20260914-1-7-review",
-      "source": "evidence/cross-ide-conformance/20260914_WSR-CORE-1.7-REVIEW/result.json",
-      "type": "evidence",
-      "required": true,
-      "mutable": true,
-      "deploy": false,
-      "targets": [],
-      "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "conformance-evidence-run-20260914-1-7-release",
-      "source": "evidence/cross-ide-conformance/20260914_WSR-CORE-1.7-RELEASE/result.json",
-      "type": "evidence",
-      "required": true,
-      "mutable": true,
-      "deploy": false,
-      "targets": [],
-      "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "conformance-evidence-run-20261026-1-8-review",
-      "source": "evidence/cross-ide-conformance/20261026_WSR-CORE-1.8-REVIEW/result.json",
-      "type": "evidence",
-      "required": true,
-      "mutable": true,
-      "deploy": false,
-      "targets": [],
-      "owner": "QA Engineer",
-      "encoding": "UTF-8"
-    },
-    {
-      "id": "conformance-evidence-run-20261026-1-8-release",
-      "source": "evidence/cross-ide-conformance/20261026_WSR-CORE-1.8-RELEASE/result.json",
+      "id": "conformance-evidence-run-20261201-2-0",
+      "source": "evidence/cross-ide-conformance/20261201_WSR-CORE-2.0/result.json",
       "type": "evidence",
       "required": true,
       "mutable": true,

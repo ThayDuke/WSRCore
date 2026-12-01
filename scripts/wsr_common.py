@@ -322,7 +322,7 @@ APPROVAL_ALLOWLIST = frozenset({
 
 
 def is_explicit_approval(prompt):
-    """Return True only for the exact, bounded 1.0.8 approval allowlist."""
+    """Return True only for the exact, bounded WSR-Core approval allowlist."""
     if not isinstance(prompt, str):
         return False
     normalized = " ".join(prompt.strip().casefold().split())
